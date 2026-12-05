@@ -39,9 +39,11 @@ export function ProductCard({ product, index }: Props) {
             src={image.url}
             alt={image.alt ?? product.name}
             loading="lazy"
-            // Zoom de 1.03 en 500ms con curva ease-out: se nota, pero no distrae.
+            // ZOOM CON ESPERA: si el cursor se queda quieto 400ms sobre la tarjeta, la foto se agranda
+            // a 1.12 dentro de su marco (en 700ms). La espera va SOLO en el estado hover: al sacar
+            // el mouse vuelve enseguida (300ms, sin demora). Pasar el mouse de largo no dispara nada.
             // [@media(hover:hover)]: solo con mouse; en celulares el "hover" se dispara al tocar.
-            className="h-full w-full object-cover transition-transform duration-500 ease-[var(--ease-out)] [@media(hover:hover)]:group-hover:scale-[1.03]"
+            className="h-full w-full object-cover transition-transform duration-300 ease-[var(--ease-out)] [@media(hover:hover)]:group-hover:scale-[1.12] [@media(hover:hover)]:group-hover:duration-700 [@media(hover:hover)]:group-hover:delay-[400ms]"
           />
         ) : (
           // Sin foto: la inicial del producto, grande y tenue, en la tipografía del tema.

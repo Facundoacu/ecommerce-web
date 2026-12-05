@@ -156,11 +156,83 @@ body {
 }
 
 /* Cambio de tema: la página nueva se revela en un círculo (lo dibuja theme.ts).
-   Se apaga la animación por defecto del navegador para que no se superpongan. */
-::view-transition-old(root),
-::view-transition-new(root) {
+   Solo DURANTE el cambio de tema (clase theme-transition en <html>) se apaga el fundido por defecto
+   del navegador, para que no se superponga con el círculo. Las demás transiciones lo conservan. */
+html.theme-transition::view-transition-old(root),
+html.theme-transition::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
+}
+
+/* =============================================================================
+   GALERÍA DEL PRODUCTO
+   ============================================================================= */
+
+/* Al cambiar de foto: la nueva aparece con un fundido corto (es una acción frecuente: rápido). */
+@keyframes photo-in {
+  from {
+    opacity: 0;
+  }
+}
+.anim-photo {
+  animation: photo-in 220ms var(--ease-out) both;
+}
+
+/* Visor ampliado: la foto "viaja" desde su lugar en la página hasta el centro.
+   Lo hace la View Transitions API: la foto chica y la grande comparten el nombre "product-photo",
+   y el navegador anima entre las dos (posición y tamaño). Acá solo se elige la duración y la curva. */
+::view-transition-group(product-photo) {
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease-drawer);
+}
+::view-transition-old(product-photo),
+::view-transition-new(product-photo) {
+  /* las dos fotos son la misma imagen: no hace falta fundirlas, solo moverlas */
+  animation: none;
+  mix-blend-mode: normal;
+  height: 100%;
+  object-fit: contain;
+}
+/* El fondo oscuro y las miniaturas usan el fundido normal, más corto que el viaje de la foto */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 260ms;
+}
+
+/* El <dialog> del visor: sin bordes ni fondo propios; el fondo oscuro es su ::backdrop */
+dialog.lightbox {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: white;
+}
+dialog.lightbox::backdrop {
+  background: oklch(0.15 0.01 260 / 0.88);
+}
+
+/* Si el navegador no tiene View Transitions (o el usuario pidió menos movimiento):
+   el visor aparece con un fundido y una leve escala desde 0.96 (nunca desde 0). */
+@keyframes lightbox-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+dialog.lightbox.lightbox-fallback[open] {
+  animation: lightbox-in 220ms var(--ease-out);
+}
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+dialog.lightbox.lightbox-fallback[open]::backdrop {
+  animation: backdrop-in 220ms var(--ease-out);
 }
 
 /* Movimiento reducido: el sistema operativo del usuario pide menos animación.
@@ -175,5 +247,8 @@ body {
   .anim-item {
     animation-name: fade;
     animation-delay: 0ms;
+  }
+  dialog.lightbox.lightbox-fallback[open] {
+    animation-name: fade;
   }
 }

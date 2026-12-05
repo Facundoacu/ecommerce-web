@@ -44,7 +44,11 @@ export function switchTheme(theme: ThemeId, origin?: { x: number; y: number }) {
     return;
   }
 
+  // La clase apaga el fundido por defecto SOLO durante esta transición (ver index.css)
+  const root = document.documentElement;
+  root.classList.add('theme-transition');
   const transition = document.startViewTransition(() => applyTheme(theme));
+  transition.finished.finally(() => root.classList.remove('theme-transition'));
   transition.ready.then(() => {
     // radio necesario para cubrir toda la pantalla desde el punto de clic
     const radius = Math.hypot(
