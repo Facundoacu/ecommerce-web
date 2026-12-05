@@ -1,0 +1,105 @@
+// LAYOUT: el "marco" que se repite en todas las páginas (encabezado, contenido y pie).
+// <Outlet /> es el hueco donde React Router pone la página actual.
+import { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet } from 'react-router-dom';
+import { apiFetch } from '../api/client';
+import { useAuth } from '../auth/AuthContext';
+import type { StoreSettings } from '../types';
+import { ThemeSwitcher } from './ThemeSwitcher';
+
+export function Layout() {
+  // El nombre de la tienda sale de la API (StoreSettings): la página sirve para cualquier rubro.
+  const [store, setStore] = useState<StoreSettings | null>(null);
+
+  useEffect(() => {
+    apiFetch<StoreSettings>('/store-settings').then(setStore).catch(() => setStore(null));
+  }, []);
+
+  const storeName = store?.name ?? 'Tienda';
+  const { user, logout } = useAuth();
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      {/* sticky top-0: el encabezado queda fijo arriba al hacer scroll */}
+      <header className="sticky top-0 z-20 border-b border-line bg-surface">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
+          <Link to="/" className="flex items-center gap-2.5">
+            {store?.logoUrl ? (
+              <img src={store.logoUrl} alt="" className="h-8 w-8 rounded-full object-cover" />
+            ) : (
+              // Monograma: la inicial de la tienda, en la tipografía de títulos del tema
+              <span className="font-display grid h-8 w-8 place-items-center rounded-control bg-accent text-sm text-on-accent">
+                {storeName[0]}
+              </span>
+            )}
+            <span className="font-display text-lg">{storeName}</span>
+          </Link>
+
+          <nav className="flex items-center gap-1 text-sm font-medium">
+            {/* NavLink sabe si su ruta es la actual: así se marca la sección activa */}
+            <NavLink
+              to="/"
+              end
+              className={({ isActive }) =>
+                `rounded-control px-3 py-2 transition-colors duration-150 ${
+                  isActive ? 'text-ink' : 'text-muted hover:text-ink'
+                }`
+              }
+            >
+              Productos
+            </NavLink>
+
+            {/* Panel solo para el admin */}
+            {user?.role === 'ADMIN' && (
+              <NavLink
+                to="/admin"
+                className={({ isActive }) =>
+                  `rounded-control px-3 py-2 transition-colors duration-150 ${
+                    isActive ? 'text-ink' : 'text-muted hover:text-ink'
+                  }`
+                }
+              >
+                Panel
+              </NavLink>
+            )}
+
+            {/* Con sesión: el nombre y "Salir". Sin sesión: "Ingresar". */}
+            {user ? (
+              <div className="ml-2 flex items-center gap-1 border-l border-line pl-3">
+                <span className="hidden text-muted sm:inline">Hola, {user.firstName}</span>
+                <button
+                  type="button"
+                  onClick={logout}
+                  className="rounded-control px-3 py-2 text-muted transition-colors duration-150 hover:text-ink"
+                >
+                  Salir
+                </button>
+              </div>
+            ) : (
+              <Link
+                to="/ingresar"
+                className="ml-2 rounded-control bg-accent px-4 py-2 text-on-accent transition-[background-color,transform] duration-150 hover:bg-accent-hover active:scale-[0.97]"
+              >
+                Ingresar
+              </Link>
+            )}
+          </nav>
+        </div>
+      </header>
+
+      {/* flex-1: el contenido ocupa todo el espacio libre, así el pie queda siempre abajo */}
+      <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-10 sm:px-8 sm:py-14">
+        <Outlet />
+      </main>
+
+      <footer className="border-t border-line">
+        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-8">
+          <span>
+            © {new Date().getFullYear()} {storeName}
+          </span>
+          <ThemeSwitcher />
+        </div>
+      </footer>
+    </div>
+  );
+}

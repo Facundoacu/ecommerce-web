@@ -1,0 +1,179 @@
+@import "tailwindcss";
+
+/* =============================================================================
+   SISTEMA DE TEMAS
+   La página NO usa colores fijos (bg-white, text-stone-800...). Usa ROLES:
+     surface  = fondo de la página          ink       = texto principal
+     raised   = fondo de tarjetas/campos    muted     = texto secundario
+     sunken   = fondo hundido (fotos)       line      = bordes y separadores
+     accent   = el color de la marca        on-accent = texto encima del acento
+   Cada tema le da valores distintos a esos roles. Para adaptar la tienda a un cliente
+   nuevo se agrega un bloque [data-theme="..."] y listo: ningún componente se toca.
+   ============================================================================= */
+
+/* "inline" conecta los roles con Tailwind: --color-ink  ->  text-ink, bg-ink, border-ink... */
+@theme inline {
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+  --radius-card: var(--radius-card);
+  --radius-control: var(--radius-control);
+}
+
+/* Curvas y duraciones (skill de Emil Kowalski): nada de ease-in, nada de valores inventados. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1); /* entradas y salidas */
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1); /* movimientos en pantalla */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); /* revelados amplios (cambio de tema) */
+}
+
+/* ---------- Tema NEUTRO: genérico, para mostrarle a cualquier cliente ---------- */
+[data-theme='neutro'] {
+  --surface: oklch(0.975 0.003 260);
+  --raised: oklch(1 0 0);
+  --sunken: oklch(0.94 0.005 260);
+  --ink: oklch(0.22 0.01 260);
+  --muted: oklch(0.5 0.012 260);
+  --line: oklch(0.9 0.006 260);
+  --accent: oklch(0.38 0.11 262); /* azul tinta */
+  --accent-hover: oklch(0.32 0.11 262);
+  --accent-soft: oklch(0.93 0.03 262);
+  --on-accent: oklch(0.99 0 0);
+  --font-display: 'Hanken Grotesk', system-ui, sans-serif;
+  --font-body: 'Hanken Grotesk', system-ui, sans-serif;
+  --display-weight: 650;
+  --display-tracking: -0.03em;
+  --radius-card: 14px;
+  --radius-control: 10px;
+}
+
+/* ---------- Tema YERBA: mates, yerbas, productos regionales ---------- */
+[data-theme='yerba'] {
+  --surface: oklch(0.965 0.012 105);
+  --raised: oklch(0.99 0.006 105);
+  --sunken: oklch(0.92 0.02 110);
+  --ink: oklch(0.25 0.03 135);
+  --muted: oklch(0.48 0.03 130);
+  --line: oklch(0.88 0.02 110);
+  --accent: oklch(0.45 0.1 140); /* verde yerba */
+  --accent-hover: oklch(0.39 0.1 140);
+  --accent-soft: oklch(0.92 0.04 135);
+  --on-accent: oklch(0.99 0.01 105);
+  --font-display: 'Young Serif', Georgia, serif;
+  --font-body: 'Hanken Grotesk', system-ui, sans-serif;
+  --display-weight: 400;
+  --display-tracking: -0.02em;
+  --radius-card: 16px;
+  --radius-control: 999px;
+}
+
+/* ---------- Tema ENERGÍA: suplementos, deporte, gimnasio ---------- */
+[data-theme='energia'] {
+  --surface: oklch(0.965 0.004 250);
+  --raised: oklch(1 0 0);
+  --sunken: oklch(0.925 0.006 250);
+  --ink: oklch(0.18 0.01 260);
+  --muted: oklch(0.48 0.015 260);
+  --line: oklch(0.88 0.008 260);
+  --accent: oklch(0.56 0.19 36); /* naranja intenso (contraste AA con texto blanco) */
+  --accent-hover: oklch(0.5 0.19 36);
+  --accent-soft: oklch(0.94 0.04 45);
+  --on-accent: oklch(0.99 0 0);
+  --font-display: 'Archivo', system-ui, sans-serif;
+  --font-body: 'Hanken Grotesk', system-ui, sans-serif;
+  --display-weight: 800;
+  --display-tracking: -0.01em;
+  --display-stretch: 70%; /* Archivo es variable: 70% = condensada, look deportivo */
+  --radius-card: 8px;
+  --radius-control: 6px;
+}
+
+/* ---------- Base ---------- */
+body {
+  @apply bg-surface font-body text-ink antialiased;
+  font-size: 1rem;
+}
+
+/* Títulos: cada tema define su peso, tracking y ancho */
+.font-display {
+  font-weight: var(--display-weight, 600);
+  letter-spacing: var(--display-tracking, -0.02em);
+  font-stretch: var(--display-stretch, 100%);
+  text-wrap: balance;
+}
+
+/* Las partes del navegador que no dibujamos también llevan el diseño */
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+:root {
+  caret-color: var(--accent);
+  scrollbar-color: var(--line) transparent;
+  accent-color: var(--accent);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* =============================================================================
+   ANIMACIONES
+   ============================================================================= */
+
+/* Entrada del título: aparece una sola vez al cargar (sube 8px, se enfoca y aparece) */
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(4px);
+  }
+}
+.anim-enter {
+  animation: enter 600ms var(--ease-out) both;
+}
+
+/* Tarjetas: entran en cascada. --i es la posición en la grilla; la demora se corta en 8 tarjetas
+   para que una lista larga no haga esperar (máximo 280ms de espera total). */
+@keyframes item-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.anim-item {
+  animation: item-in 420ms var(--ease-out) both;
+  animation-delay: calc(min(var(--i, 0), 7) * 40ms);
+}
+
+/* Cambio de tema: la página nueva se revela en un círculo (lo dibuja theme.ts).
+   Se apaga la animación por defecto del navegador para que no se superpongan. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Movimiento reducido: el sistema operativo del usuario pide menos animación.
+   Se quitan los desplazamientos, pero se mantienen las apariciones (opacity), que ayudan a entender. */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+  .anim-enter,
+  .anim-item {
+    animation-name: fade;
+    animation-delay: 0ms;
+  }
+}
