@@ -45,6 +45,8 @@ export interface StoreSettings {
   description: string | null;
   logoUrl: string | null;
   currency: string;
+  shippingCost: string;
+  freeShippingThreshold: string | null;
 }
 
 export interface Category {
@@ -77,4 +79,67 @@ export interface ProductDetail extends Omit<ProductListItem, 'variants'> {
   isActive: boolean;
   attributes: Record<string, unknown> | null;
   variants: (ProductVariantSummary & { sku: string; isActive: boolean })[];
+}
+
+// ---------- Carrito (GET /cart) ----------
+export interface CartItem {
+  id: string;
+  quantity: number;
+  subtotal: string;
+  available: boolean; // false si se quedó sin stock o se desactivó después de agregarlo
+  variant: {
+    id: string;
+    sku: string;
+    name: string;
+    price: string;
+    compareAtPrice: string | null;
+    stock: number;
+    isActive: boolean;
+    product: {
+      id: string;
+      name: string;
+      slug: string;
+      isActive: boolean;
+      images: { url: string; alt: string | null }[];
+    };
+  };
+}
+
+export interface Cart {
+  id: string;
+  items: CartItem[];
+  itemCount: number;
+  total: string;
+}
+
+// ---------- Órdenes ----------
+export type OrderStatus = 'PENDING' | 'PAID' | 'PREPARING' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED';
+
+export interface OrderItem {
+  id: string;
+  productName: string;
+  variantName: string;
+  sku: string;
+  unitPrice: string;
+  quantity: number;
+}
+
+export interface Order {
+  id: string;
+  orderNumber: number;
+  status: OrderStatus;
+  subtotal: string;
+  shippingCost: string;
+  total: string;
+  createdAt: string;
+  items: OrderItem[];
+}
+
+export interface CheckoutResponse {
+  orderId: string;
+  orderNumber: number;
+  total: string;
+  preferenceId: string;
+  checkoutUrl: string;
+  expiresAt: string;
 }

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { apiFetch } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
+import { useCart } from '../cart/CartContext';
 import { ProductGallery } from '../components/ProductGallery';
 import { Button } from '../components/ui';
 import type { ProductDetail } from '../types';
@@ -12,6 +13,7 @@ import { formatPrice } from '../utils/format';
 export function ProductPage() {
   const { slug } = useParams(); // /producto/mate-imperial -> "mate-imperial"
   const { user } = useAuth();
+  const { add } = useCart();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -49,11 +51,8 @@ export function ProductPage() {
     setAdding(true);
     setFeedback(null);
     try {
-      await apiFetch('/cart/items', {
-        method: 'POST',
-        body: JSON.stringify({ variantId: selected.id, quantity: 1 }),
-      });
-      setFeedback({ ok: true, text: 'Agregado al carrito' });
+      await add(selected.id); // actualiza también el contador del encabezado
+      setFeedback({ ok: true, text: 'Agregado al carrito.' });
     } catch (err) {
       setFeedback({ ok: false, text: (err as Error).message });
     } finally {
@@ -149,7 +148,16 @@ export function ProductPage() {
             )}
             {/* aria-live: el lector de pantalla anuncia el resultado sin mover el foco */}
             <p aria-live="polite" className={`min-h-5 text-sm ${feedback?.ok ? 'text-accent' : 'text-red-700'}`}>
-              {feedback && <span className="anim-enter inline-block">{feedback.text}</span>}
+              {feedback && (
+                <span className="anim-enter inline-block">
+                  {feedback.text}{' '}
+                  {feedback.ok && (
+                    <Link to="/carrito" className="font-medium underline underline-offset-4">
+                      Ver carrito
+                    </Link>
+                  )}
+                </span>
+              )}
             </p>
           </div>
 

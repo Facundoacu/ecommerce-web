@@ -5,6 +5,7 @@ import { Link, NavLink, Outlet } from 'react-router-dom';
 import { apiFetch } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import type { StoreSettings } from '../types';
+import { CartButton } from './CartButton';
 import { ThemeSwitcher } from './ThemeSwitcher';
 
 export function Layout() {
@@ -66,10 +67,21 @@ export function Layout() {
             {/* Con sesión: el nombre y "Salir". Sin sesión: "Ingresar". */}
             {user ? (
               <div className="ml-2 flex items-center gap-1 border-l border-line pl-3">
-                <span className="hidden text-muted sm:inline">Hola, {user.firstName}</span>
+                <NavLink
+                  to="/mis-compras"
+                  className={({ isActive }) =>
+                    `hidden rounded-control px-3 py-2 transition-colors duration-150 sm:inline ${
+                      isActive ? 'text-ink' : 'text-muted hover:text-ink'
+                    }`
+                  }
+                >
+                  Mis compras
+                </NavLink>
+                <CartButton />
                 <button
                   type="button"
                   onClick={logout}
+                  title={`Salir (${user.firstName})`}
                   className="rounded-control px-3 py-2 text-muted transition-colors duration-150 hover:text-ink"
                 >
                   Salir

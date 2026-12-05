@@ -235,6 +235,57 @@ dialog.lightbox.lightbox-fallback[open]::backdrop {
   animation: backdrop-in 220ms var(--ease-out);
 }
 
+/* Números que ruedan (AnimatedNumber): 380ms con frenado suave. El que sale se desvanece un poco
+   antes que lo que tarda el que entra, así nunca se leen los dos a la vez. */
+@keyframes num-in-up {
+  from {
+    transform: translateY(80%);
+    opacity: 0;
+  }
+}
+@keyframes num-out-up {
+  to {
+    transform: translateY(-80%);
+    opacity: 0;
+  }
+}
+@keyframes num-in-down {
+  from {
+    transform: translateY(-80%);
+    opacity: 0;
+  }
+}
+@keyframes num-out-down {
+  to {
+    transform: translateY(80%);
+    opacity: 0;
+  }
+}
+.anim-num-in-up {
+  animation: num-in-up 380ms var(--ease-out) both;
+}
+.anim-num-out-up {
+  animation: num-out-up 300ms var(--ease-out) both;
+}
+.anim-num-in-down {
+  animation: num-in-down 380ms var(--ease-out) both;
+}
+.anim-num-out-down {
+  animation: num-out-down 300ms var(--ease-out) both;
+}
+
+/* Tilde de "pago aprobado": el trazo se dibuja (pathLength=1 hace que el largo total valga 1). */
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.anim-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: draw 500ms var(--ease-out) 200ms both;
+}
+
 /* Movimiento reducido: el sistema operativo del usuario pide menos animación.
    Se quitan los desplazamientos, pero se mantienen las apariciones (opacity), que ayudan a entender. */
 @media (prefers-reduced-motion: reduce) {
@@ -250,5 +301,14 @@ dialog.lightbox.lightbox-fallback[open]::backdrop {
   }
   dialog.lightbox.lightbox-fallback[open] {
     animation-name: fade;
+  }
+  /* Con movimiento reducido el número no se desliza: solo aparece con un fundido */
+  .anim-num-in-up,
+  .anim-num-in-down {
+    animation-name: fade;
+  }
+  .anim-num-out-up,
+  .anim-num-out-down {
+    animation: fade 200ms reverse both;
   }
 }
