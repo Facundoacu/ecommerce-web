@@ -2,6 +2,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { apiFetch } from '../../api/client';
+import { AdminTabs } from '../../components/AdminTabs';
 import type { Paginated, ProductListItem } from '../../types';
 import { formatPrice } from '../../utils/format';
 
@@ -17,11 +18,15 @@ export function AdminProductsPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="anim-enter flex flex-wrap items-end justify-between gap-4">
+      <div className="anim-enter flex flex-col gap-6">
         <div>
           <h1 className="font-display text-4xl">Panel</h1>
           <p className="mt-2 text-muted">Productos de la tienda y sus imágenes.</p>
         </div>
+        <AdminTabs />
+      </div>
+
+      <div className="flex justify-end">
         <Link
           to="/admin/productos/nuevo"
           className="inline-flex h-11 items-center rounded-control bg-accent px-5 text-sm font-medium text-on-accent transition-[background-color,transform] duration-150 hover:bg-accent-hover active:scale-[0.97]"

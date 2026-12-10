@@ -4,6 +4,7 @@ import { Route, Routes } from 'react-router-dom';
 import { RequireAdmin } from './auth/RequireAdmin';
 import { RequireAuth } from './auth/RequireAuth';
 import { Layout } from './components/Layout';
+import { AdminOrdersPage } from './pages/admin/AdminOrdersPage';
 import { AdminProductPage } from './pages/admin/AdminProductPage';
 import { AdminProductsPage } from './pages/admin/AdminProductsPage';
 import { NewProductPage } from './pages/admin/NewProductPage';
@@ -37,6 +38,7 @@ export default function App() {
         {/* Panel: solo admin. RequireAdmin decide si deja pasar a las rutas de adentro */}
         <Route element={<RequireAdmin />}>
           <Route path="/admin" element={<AdminProductsPage />} />
+          <Route path="/admin/ordenes" element={<AdminOrdersPage />} />
           <Route path="/admin/productos/nuevo" element={<NewProductPage />} />
           <Route path="/admin/productos/:id" element={<AdminProductPage />} />
         </Route>

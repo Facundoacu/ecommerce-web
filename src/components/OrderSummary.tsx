@@ -5,13 +5,23 @@ import type { StoreSettings } from '../types';
 import { estimateShipping } from '../utils/orders';
 import { formatPrice } from '../utils/format';
 
-export function OrderSummary({ subtotal, children }: { subtotal: number; children?: ReactNode }) {
+// shippingCost: el envío REAL de una orden ya creada. Si no se pasa, se muestra una estimación.
+export function OrderSummary({
+  subtotal,
+  shippingCost,
+  children,
+}: {
+  subtotal: number;
+  shippingCost?: number;
+  children?: ReactNode;
+}) {
   const [settings, setSettings] = useState<StoreSettings | null>(null);
   useEffect(() => {
     apiFetch<StoreSettings>('/store-settings').then(setSettings).catch(() => setSettings(null));
   }, []);
 
-  const shipping = estimateShipping(subtotal, settings);
+  const shipping =
+    shippingCost !== undefined ? { cost: shippingCost, missingForFree: null } : estimateShipping(subtotal, settings);
   const total = subtotal + (shipping?.cost ?? 0);
 
   return (

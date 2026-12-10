@@ -1,20 +1,31 @@
-// MIS COMPRAS: las órdenes del cliente. Las pendientes se pueden pagar o cancelar desde acá.
+// MIS COMPRAS: las órdenes del cliente.
+//  - Pendiente y dentro del plazo: se puede pagar o cancelar (y se muestra hasta qué hora hay tiempo).
+//  - Pendiente pero vencida, o cancelada: "Volver a comprar" carga los mismos productos en el carrito.
 import { useCallback, useEffect, useState, type CSSProperties } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { apiFetch } from '../api/client';
+import { useCart } from '../cart/CartContext';
 import { Button, FormError } from '../components/ui';
 import type { CheckoutResponse, Order, Paginated } from '../types';
 import { formatPrice } from '../utils/format';
-import { formatDate, ORDER_STATUS } from '../utils/orders';
+import { formatDate, formatDeadline, ORDER_STATUS } from '../utils/orders';
 
 export function MyOrdersPage() {
+  const { add } = useCart();
+  const navigate = useNavigate();
   const [orders, setOrders] = useState<Order[] | null>(null);
+  // Hora en que se cargaron las órdenes: con ella se decide qué orden pendiente ya venció.
+  // (Leer la hora mientras se dibuja no está permitido en React: el resultado cambiaría en cada dibujo.)
+  const [loadedAt, setLoadedAt] = useState(0);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(() => {
     apiFetch<Paginated<Order>>('/orders/me?limit=50')
-      .then((res) => setOrders(res.data))
+      .then((res) => {
+        setOrders(res.data);
+        setLoadedAt(Date.now());
+      })
       .catch((err: Error) => setError(err.message));
   }, []);
   useEffect(load, [load]);
@@ -28,6 +39,7 @@ export function MyOrdersPage() {
     } catch (err) {
       setError((err as Error).message);
       setBusy(null);
+      load(); // la orden pudo haber cambiado (por ejemplo, venció): se muestra su estado real
     }
   }
 
@@ -36,12 +48,37 @@ export function MyOrdersPage() {
     setError(null);
     try {
       await apiFetch(`/orders/me/${order.id}/cancel`, { method: 'POST' });
-      load();
     } catch (err) {
       setError((err as Error).message);
     } finally {
       setBusy(null);
+      load();
     }
+  }
+
+  // Vuelve a cargar en el carrito los mismos productos y cantidades. Lo que ya no se puede
+  // (sin stock, desactivado o borrado) se saltea y se avisa.
+  async function buyAgain(order: Order) {
+    setBusy(order.id);
+    setError(null);
+    const skipped: string[] = [];
+    for (const item of order.items) {
+      if (!item.variantId) {
+        skipped.push(item.productName);
+        continue;
+      }
+      try {
+        await add(item.variantId, item.quantity);
+      } catch {
+        skipped.push(item.productName);
+      }
+    }
+    setBusy(null);
+    if (skipped.length === order.items.length) {
+      setError('Ninguno de esos productos está disponible ahora.');
+      return;
+    }
+    navigate('/carrito', { state: skipped.length ? { notice: `No se pudieron agregar: ${skipped.join(', ')}.` } : null });
   }
 
   return (
@@ -61,7 +98,14 @@ export function MyOrdersPage() {
 
       <ul className="flex flex-col gap-4">
         {orders?.map((order, index) => {
-          const status = ORDER_STATUS[order.status];
+          // Vencida = pendiente pero ya pasó el plazo (la API la va a cancelar en su próxima revisión)
+          const expired = order.status === 'PENDING' && order.payBefore != null && new Date(order.payBefore).getTime() < loadedAt;
+          const status = expired
+            ? { label: 'Plazo de pago vencido', className: 'bg-sunken text-muted' }
+            : ORDER_STATUS[order.status];
+          const canPay = order.status === 'PENDING' && !expired;
+          const canBuyAgain = order.status === 'CANCELLED' || expired;
+
           return (
             <li key={order.id} style={{ '--i': index } as CSSProperties} className="anim-item rounded-card border border-line bg-raised p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -90,17 +134,29 @@ export function MyOrdersPage() {
               </ul>
 
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-                <span className="font-semibold tabular-nums">Total {formatPrice(order.total)}</span>
-                {order.status === 'PENDING' && (
-                  <div className="flex gap-2">
-                    <Button variant="ghost" onClick={() => cancel(order)} disabled={busy === order.id}>
-                      Cancelar
+                <div className="flex flex-col">
+                  <span className="font-semibold tabular-nums">Total {formatPrice(order.total)}</span>
+                  {canPay && order.payBefore && (
+                    <span className="text-xs text-muted">Pagá antes de las {formatDeadline(order.payBefore)} para mantener tu reserva.</span>
+                  )}
+                </div>
+                <div className="flex gap-2">
+                  {canPay && (
+                    <>
+                      <Button variant="ghost" onClick={() => cancel(order)} disabled={busy === order.id}>
+                        Cancelar
+                      </Button>
+                      <Button onClick={() => pay(order)} loading={busy === order.id}>
+                        Pagar
+                      </Button>
+                    </>
+                  )}
+                  {canBuyAgain && (
+                    <Button variant="secondary" onClick={() => buyAgain(order)} loading={busy === order.id}>
+                      Volver a comprar
                     </Button>
-                    <Button onClick={() => pay(order)} loading={busy === order.id}>
-                      Pagar
-                    </Button>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
             </li>
           );

@@ -7,6 +7,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { apiFetch } from '../api/client';
 import { useCart } from '../cart/CartContext';
+import { AddressFields } from '../components/AddressFields';
 import { OrderSummary } from '../components/OrderSummary';
 import { Button, Field, FormError } from '../components/ui';
 import type { CheckoutResponse, Order } from '../types';
@@ -82,18 +83,7 @@ export function CheckoutPage() {
           {/* disabled en el fieldset: desactiva todos los campos de una vez mientras se procesa */}
           <fieldset disabled={busy || Boolean(pendingOrder)} className="flex flex-col gap-4 disabled:opacity-60">
             <legend className="mb-4 font-medium">Dirección de envío</legend>
-            <div className="grid gap-4 sm:grid-cols-[1fr_8rem]">
-              <Field label="Calle" name="street" autoComplete="address-line1" required minLength={2} />
-              <Field label="Número" name="number" required />
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Piso / depto. (opcional)" name="apartment" autoComplete="address-line2" />
-              <Field label="Código postal" name="postalCode" autoComplete="postal-code" required pattern="[A-Za-z0-9]{4,8}" hint="Ej: 7000 o B7000ABC" />
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Ciudad" name="city" autoComplete="address-level2" required minLength={2} />
-              <Field label="Provincia" name="province" autoComplete="address-level1" required minLength={2} />
-            </div>
+            <AddressFields />
             <Field label="Indicaciones para la entrega (opcional)" name="addressNotes" maxLength={200} />
           </fieldset>
 
@@ -121,7 +111,11 @@ export function CheckoutPage() {
           </FormError>
         </form>
 
-        <OrderSummary subtotal={Number(cart?.total ?? pendingOrder?.subtotal ?? 0)}>
+        {/* Con la orden ya creada, el carrito está vacío: los montos salen de la ORDEN (los reales) */}
+        <OrderSummary
+          subtotal={Number(pendingOrder ? pendingOrder.subtotal : (cart?.total ?? 0))}
+          shippingCost={pendingOrder ? Number(pendingOrder.shippingCost) : undefined}
+        >
           {/* form="checkout": el botón está fuera del <form>, pero lo envía igual */}
           <Button type="submit" form="checkout" loading={busy} className="h-12 w-full">
             {busy ? STEP_TEXT[step as Exclude<Step, 'form'>] : 'Pagar con Mercado Pago'}

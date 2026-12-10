@@ -33,7 +33,8 @@ export function Layout() {
                 {storeName[0]}
               </span>
             )}
-            <span className="font-display text-lg">{storeName}</span>
+            {/* En celular solo se ve el monograma: el espacio del encabezado es para la navegación */}
+            <span className="font-display sr-only text-lg sm:not-sr-only">{storeName}</span>
           </Link>
 
           <nav className="flex items-center gap-1 text-sm font-medium">
@@ -42,7 +43,7 @@ export function Layout() {
               to="/"
               end
               className={({ isActive }) =>
-                `rounded-control px-3 py-2 transition-colors duration-150 ${
+                `hidden rounded-control px-3 py-2 transition-colors duration-150 sm:inline ${
                   isActive ? 'text-ink' : 'text-muted hover:text-ink'
                 }`
               }
@@ -55,7 +56,7 @@ export function Layout() {
               <NavLink
                 to="/admin"
                 className={({ isActive }) =>
-                  `rounded-control px-3 py-2 transition-colors duration-150 ${
+                  `rounded-control px-2 py-2 transition-colors duration-150 sm:px-3 ${
                     isActive ? 'text-ink' : 'text-muted hover:text-ink'
                   }`
                 }
@@ -66,23 +67,25 @@ export function Layout() {
 
             {/* Con sesión: el nombre y "Salir". Sin sesión: "Ingresar". */}
             {user ? (
-              <div className="ml-2 flex items-center gap-1 border-l border-line pl-3">
+              <div className="ml-1 flex items-center gap-0.5 border-l border-line pl-2 sm:ml-2 sm:gap-1 sm:pl-3">
                 <NavLink
                   to="/mis-compras"
                   className={({ isActive }) =>
-                    `hidden rounded-control px-3 py-2 transition-colors duration-150 sm:inline ${
+                    `rounded-control px-2 py-2 transition-colors duration-150 sm:px-3 ${
                       isActive ? 'text-ink' : 'text-muted hover:text-ink'
                     }`
                   }
                 >
-                  Mis compras
+                  {/* Texto corto en celular, completo desde tablet */}
+                  <span className="sm:hidden">Compras</span>
+                  <span className="hidden sm:inline">Mis compras</span>
                 </NavLink>
                 <CartButton />
                 <button
                   type="button"
                   onClick={logout}
                   title={`Salir (${user.firstName})`}
-                  className="rounded-control px-3 py-2 text-muted transition-colors duration-150 hover:text-ink"
+                  className="rounded-control px-2 py-2 text-muted transition-colors duration-150 hover:text-ink sm:px-3"
                 >
                   Salir
                 </button>

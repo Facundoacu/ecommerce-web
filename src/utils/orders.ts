@@ -22,3 +22,15 @@ export function estimateShipping(subtotal: number, settings: StoreSettings | nul
 export function formatDate(iso: string) {
   return new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso));
 }
+
+// "22:42" si es hoy; si no, "10 dic, 22:42" (formato de 24 horas)
+export function formatDeadline(iso: string) {
+  const date = new Date(iso);
+  const sameDay = date.toDateString() === new Date().toDateString();
+  return new Intl.DateTimeFormat('es-AR', {
+    ...(sameDay ? {} : { day: 'numeric', month: 'short' }),
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(date);
+}

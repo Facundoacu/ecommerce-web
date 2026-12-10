@@ -6,8 +6,9 @@ import { apiFetch } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { useCart } from '../cart/CartContext';
 import { ProductGallery } from '../components/ProductGallery';
+import { RelatedProducts } from '../components/RelatedProducts';
 import { Button } from '../components/ui';
-import type { ProductDetail } from '../types';
+import type { ProductDetail, StoreSettings } from '../types';
 import { formatPrice } from '../utils/format';
 
 export function ProductPage() {
@@ -21,6 +22,12 @@ export function ProductPage() {
   const [variantId, setVariantId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+  const [settings, setSettings] = useState<StoreSettings | null>(null);
+
+  // Configuración de la tienda: para mostrar las condiciones de envío
+  useEffect(() => {
+    apiFetch<StoreSettings>('/store-settings').then(setSettings).catch(() => setSettings(null));
+  }, []);
 
   const loading = response?.slug !== slug;
   const product = loading ? null : response?.product;
@@ -80,7 +87,7 @@ export function ProductPage() {
       : null;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 pb-4">
       <Link to="/" className="self-start text-sm text-muted transition-colors duration-150 hover:text-ink">
         ‹ Productos
       </Link>
@@ -161,6 +168,22 @@ export function ProductPage() {
             </p>
           </div>
 
+          {/* Condiciones de envío y pago: lo que el cliente pregunta antes de comprar */}
+          <ul className="flex flex-col gap-3 rounded-card border border-line bg-raised p-4 text-sm">
+            {settings && (
+              <li className="flex items-start gap-3">
+                <InfoIcon d="M3 7h11v9H3zM14 10h4l3 3v3h-7M7.5 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM17.5 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" />
+                <span>{shippingText(settings)}</span>
+              </li>
+            )}
+            <li className="flex items-start gap-3">
+              <InfoIcon d="M6 11V8a6 6 0 0 1 12 0v3M5 11h14v10H5z" />
+              <span>
+                Pagás con <strong className="font-medium">Mercado Pago</strong>: tarjeta, débito o dinero en cuenta. La tienda nunca ve los datos de tu tarjeta.
+              </span>
+            </li>
+          </ul>
+
           {product.description && (
             <div className="border-t border-line pt-6">
               <h2 className="mb-2 font-medium">Descripción</h2>
@@ -169,7 +192,26 @@ export function ProductPage() {
           )}
         </div>
       </div>
+
+      {product.category && <RelatedProducts categorySlug={product.category.slug} excludeId={product.id} />}
     </div>
+  );
+}
+
+// Texto de envío según la configuración de la tienda
+function shippingText(settings: StoreSettings) {
+  const cost = Number(settings.shippingCost);
+  const threshold = settings.freeShippingThreshold ? Number(settings.freeShippingThreshold) : null;
+  if (cost === 0) return 'Envío gratis.';
+  if (threshold !== null) return `Envío gratis en compras desde ${formatPrice(threshold)}. Si no, ${formatPrice(cost)}.`;
+  return `Envío: ${formatPrice(cost)}.`;
+}
+
+function InfoIcon({ d }: { d: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="mt-0.5 h-4 w-4 shrink-0 text-accent" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">
+      <path d={d} />
+    </svg>
   );
 }
 

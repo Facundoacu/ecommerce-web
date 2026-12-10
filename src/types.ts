@@ -117,6 +117,7 @@ export type OrderStatus = 'PENDING' | 'PAID' | 'PREPARING' | 'SHIPPED' | 'DELIVE
 
 export interface OrderItem {
   id: string;
+  variantId: string | null; // null si la variante se borró después de la compra
   productName: string;
   variantName: string;
   sku: string;
@@ -132,6 +133,7 @@ export interface Order {
   shippingCost: string;
   total: string;
   createdAt: string;
+  payBefore?: string | null; // solo en órdenes pendientes: hasta cuándo se puede pagar
   items: OrderItem[];
 }
 
@@ -142,4 +144,22 @@ export interface CheckoutResponse {
   preferenceId: string;
   checkoutUrl: string;
   expiresAt: string;
+}
+
+export interface ShippingAddress {
+  street: string;
+  number: string;
+  apartment?: string;
+  city: string;
+  province: string;
+  postalCode: string;
+  notes?: string;
+}
+
+// Orden vista por el admin: incluye quién compró y el último intento de pago
+export interface AdminOrder extends Order {
+  shippingAddress: ShippingAddress;
+  notes: string | null;
+  user: { id: string; email: string; firstName: string; lastName: string; phone: string | null };
+  payments: { status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'REFUNDED' | 'CANCELLED'; provider: string; createdAt: string }[];
 }

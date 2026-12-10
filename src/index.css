@@ -235,6 +235,19 @@ dialog.lightbox.lightbox-fallback[open]::backdrop {
   animation: backdrop-in 220ms var(--ease-out);
 }
 
+/* Listas desplegables (buscador de ciudad): fundido + baja 4px desde arriba, 150ms.
+   Se abren muchas veces mientras se completa un formulario: rápido y sutil. */
+@keyframes dropdown-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+.anim-dropdown {
+  transform-origin: top;
+  animation: dropdown-in 150ms var(--ease-out);
+}
+
 /* Números que ruedan (AnimatedNumber): 380ms con frenado suave. El que sale se desvanece un poco
    antes que lo que tarda el que entra, así nunca se leen los dos a la vez. */
 @keyframes num-in-up {
@@ -300,6 +313,9 @@ dialog.lightbox.lightbox-fallback[open]::backdrop {
     animation-delay: 0ms;
   }
   dialog.lightbox.lightbox-fallback[open] {
+    animation-name: fade;
+  }
+  .anim-dropdown {
     animation-name: fade;
   }
   /* Con movimiento reducido el número no se desliza: solo aparece con un fundido */

@@ -1,6 +1,6 @@
 // CARRITO: lo que el cliente va a comprar. Cambiar cantidades, quitar y seguir al checkout.
 import { useState, type CSSProperties } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useCart } from '../cart/CartContext';
 import { OrderSummary } from '../components/OrderSummary';
 import { AnimatedNumber } from '../components/AnimatedNumber';
@@ -13,6 +13,7 @@ export function CartPage() {
   const [busyItem, setBusyItem] = useState<string | null>(null); // ítem que se está actualizando
   const [optimistic, setOptimistic] = useState<{ itemId: string; quantity: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const notice = (useLocation().state as { notice?: string } | null)?.notice; // aviso de "Volver a comprar"
 
   // ACTUALIZACIÓN OPTIMISTA: la cantidad nueva se muestra AL INSTANTE (sin esperar a la API) y
   // el número rueda con su animación. Si la API la rechaza (ej. falta de stock), al limpiar
@@ -74,6 +75,7 @@ export function CartPage() {
               />
             ))}
           </ul>
+          {notice && <p className="rounded-control bg-accent-soft px-3 py-2.5 text-sm text-accent">{notice}</p>}
           <FormError>{error}</FormError>
         </div>
 
